@@ -1,247 +1,479 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nail Gallery Shop</title>
+<title>Nail Gallery</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#fff;font-family:Georgia,serif;color:#91405D}
- <section style="max-width:650px;margin:auto;padding:25px;text-align:center">
 
-<h1 style="color:#B84C74;font-size:30px;letter-spacing:3px;margin:10px 0 30px">
-NAIL GALLERY
-</h1>
+html{scroll-behavior:smooth}
 
-<div style="background:linear-gradient(#0003,#0003),url('https://nailgallerysuli.wordpress.com/wp-content/uploads/2026/11/img_2540.jpeg?w=1024') center/cover;aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;padding:20px">
+body{
+margin:0;
+background:#fff;
+font-family:Georgia,serif;
+color:#91405D;
+}
 
-<h2 style="color:white;font-family:Georgia;font-size:26px;line-height:1.6">
-Luxury Nails, Timeless Beauty &amp; Endless Confidence
-</h2>
+header{
+padding:25px 15px;
+text-align:center;
+background:white;
+}
 
-</div>
+h1{
+margin:0;
+font-size:30px;
+letter-spacing:3px;
+color:#B84C74;
+}
 
-<a href="#catalog" style="display:inline-block;background:#B84C74;color:white;padding:20px 45px;border-radius:40px;text-decoration:none;font-size:25px;margin:35px 0">
-Shop now
-</a>
-
-</section>
-header{background:#B84C74;color:white;padding:22px;text-align:center}
-h1{margin:0;font-size:28px}
 h2{text-align:center}
-.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:15px}
-.product{background:#FAEDF2;border-radius:15px;padding:12px;text-align:center}
-.product img{width:100%;aspect-ratio:1/1;object-fit:contain;border-radius:10px}
+
+.home{
+max-width:650px;
+margin:auto;
+padding:15px 25px;
+text-align:center;
+}
+
+.hero{
+background:
+linear-gradient(#0003,#0003),
+url('https://nailgallerysuli.wordpress.com/wp-content/uploads/2026/11/img_2540.jpeg?w=1024')
+center/cover;
+aspect-ratio:4/5;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:20px;
+}
+
+.hero h2{
+color:white;
+font-size:26px;
+line-height:1.6;
+}
+
+.shop{
+display:inline-block;
+background:#B84C74;
+color:white;
+padding:20px 45px;
+border-radius:40px;
+text-decoration:none;
+font-size:25px;
+margin:35px 0;
+}
+
+.products{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:12px;
+padding:15px;
+}
+
+.product{
+background:#FAEDF2;
+border-radius:15px;
+padding:12px;
+text-align:center;
+}
+
+.product img{
+width:100%;
+aspect-ratio:1/1;
+object-fit:contain;
+border-radius:10px;
+}
+
 .product h3{font-size:17px}
-.price{font-weight:bold;color:#B84C74}
-button{background:#B84C74;color:white;border:0;border-radius:22px;padding:12px;cursor:pointer;font-size:15px}
-.cart{margin:15px;padding:18px;background:#FAEDF2;border-radius:15px}
-.item{border-bottom:1px solid #dfc4ce;padding:12px 0}
-.item button{padding:7px 14px;margin:5px}
-.whatsapp{background:#25D366;width:100%;margin-top:15px}
-button:disabled{opacity:.5;cursor:default}
-#status{text-align:center;padding:20px}
+
+.price{
+font-weight:bold;
+color:#B84C74;
+}
+
+button{
+background:#B84C74;
+color:white;
+border:0;
+border-radius:22px;
+padding:12px;
+cursor:pointer;
+font-size:15px;
+}
+
+.cart{
+margin:15px;
+padding:18px;
+background:#FAEDF2;
+border-radius:15px;
+}
+
+.item{
+border-bottom:1px solid #dfc4ce;
+padding:12px 0;
+}
+
+.item button{
+padding:7px 14px;
+margin:5px;
+}
+
+.whatsapp{
+background:#25D366;
+width:100%;
+margin-top:15px;
+}
+
+button:disabled{
+opacity:.5;
+cursor:default;
+}
+
+#status{
+text-align:center;
+padding:20px;
+}
+
 .description{font-size:13px}
+
+#catalog{
+max-width:1000px;
+margin:auto;
+scroll-margin-top:30px;
+}
+
+.cart{
+max-width:950px;
+margin:25px auto;
+width:calc(100% - 30px);
+}
+
+footer{
+background:#FAEDF2;
+text-align:center;
+padding:35px 15px;
+margin-top:40px;
+}
+
+.cartlink{
+position:fixed;
+bottom:20px;
+right:15px;
+z-index:10;
+box-shadow:0 3px 15px #0002;
+}
+
 </style>
 </head>
+
 <body>
 
 <header>
 <h1>NAIL GALLERY</h1>
-<p>Luxury Nails &amp; Timeless Beauty</p>
-<button onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">
-🛒 My Cart (<span id="count">0</span>)
-</button>
 </header>
 
-<div id="status">Loading products...</div>
-<div id="catalog"></div>
+<section class="home">
 
-<div class="cart" id="cart">
-<h2>🛒 My Cart</h2>
-<div id="items"></div>
-<h3>Total: <span id="total">0</span> IQD</h3>
-<button id="checkout" class="whatsapp" onclick="order()" disabled>
-Order via WhatsApp
-</button>
+<div class="hero">
+<h2>
+Luxury Nails, Timeless Beauty
+&amp; Endless Confidence
+</h2>
 </div>
 
+<a href="#catalog" class="shop">
+Shop now
+</a>
+
+</section>
+
+<h2 style="color:#B84C74;font-size:32px">
+PRODUCTS
+</h2>
+
+<div id="status">Loading products...</div>
+
+<div id="catalog"></div>
+
+<button class="cartlink"
+onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">
+🛒 My Cart (<span id="count">0</span>)
+</button>
+
+<div class="cart" id="cart">
+
+<h2>🛒 My Cart</h2>
+
+<div id="items"></div>
+
+<h3>Total: <span id="total">0</span> IQD</h3>
+
+<button id="checkout" class="whatsapp"
+onclick="order()" disabled>
+Order via WhatsApp
+</button>
+
+</div>
+
+<footer>
+<h2>NAIL GALLERY</h2>
+<p>Luxury Nails &amp; Timeless Beauty</p>
+<p>Delivery all over Iraq</p>
+
+<a href="https://wa.me/9647700432015"
+style="color:#91405D">
+0770 043 20 15
+</a>
+
+<p>© Nail Gallery</p>
+</footer>
+
 <script>
+
 let products=[];
 let cart=[];
 
 const el=id=>document.getElementById(id);
 
 async function loadProducts(){
-  try{
-    const res=await fetch('/api/products',{
-      cache:'no-store'
-    });
 
-    if(!res.ok) throw new Error();
+try{
 
-    products=await res.json();
+const res=await fetch('/api/products',{
+cache:'no-store'
+});
 
-    if(!Array.isArray(products)) throw new Error();
+if(!res.ok) throw new Error();
 
-    cart=products.map(()=>0);
+products=await res.json();
 
-    const groups=new Map();
+if(!Array.isArray(products)) throw new Error();
 
-    products.forEach((p,i)=>{
-      const category=(p.category || 'Other').trim() || 'Other';
-      const key=category.toLowerCase();
+cart=products.map(()=>0);
 
-      if(!groups.has(key)){
-        groups.set(key,{
-          name:category,
-          items:[]
-        });
-      }
+const groups=new Map();
 
-      groups.get(key).items.push({p,i});
-    });
+products.forEach((p,i)=>{
 
-    el('catalog').replaceChildren();
+const category=(p.category || 'Other').trim() || 'Other';
 
-    for(const group of groups.values()){
+const key=category.toLowerCase();
 
-      const heading=document.createElement('h2');
-      heading.textContent=group.name;
+if(!groups.has(key)){
+groups.set(key,{
+name:category,
+items:[]
+});
+}
 
-      const grid=document.createElement('div');
-      grid.className='products';
+groups.get(key).items.push({p,i});
 
-      for(const {p,i} of group.items){
+});
 
-        const card=document.createElement('div');
-        card.className='product';
+el('catalog').replaceChildren();
 
-        const img=document.createElement('img');
-        img.src=p.image || '';
-        img.alt=p.name;
-        img.loading='lazy';
+for(const group of groups.values()){
 
-        const name=document.createElement('h3');
-        name.textContent=p.name;
+const heading=document.createElement('h2');
 
-        const price=document.createElement('p');
-        price.className='price';
-        price.textContent=Number(p.price).toLocaleString()+' IQD';
+heading.textContent=group.name;
 
-        const description=document.createElement('p');
-        description.className='description';
-        description.textContent=p.description || '';
+const grid=document.createElement('div');
 
-        const btn=document.createElement('button');
-        btn.textContent='Add to Cart +';
-        btn.onclick=()=>add(i);
+grid.className='products';
 
-        card.append(img,name,price);
+for(const {p,i} of group.items){
 
-        if(p.description){
-          card.append(description);
-        }
+const card=document.createElement('div');
 
-        card.append(btn);
-        grid.append(card);
-      }
+card.className='product';
 
-      el('catalog').append(heading,grid);
-    }
+const img=document.createElement('img');
 
-    el('status').textContent=products.length
-      ? ''
-      : 'No products available';
+img.src=p.image || '';
 
-    el('status').hidden=products.length>0;
+img.alt=p.name;
 
-    update();
+img.loading='lazy';
 
-  }catch(error){
-    el('status').hidden=false;
-    el('status').textContent='Cannot load products. Please refresh.';
-  }
+const name=document.createElement('h3');
+
+name.textContent=p.name;
+
+const price=document.createElement('p');
+
+price.className='price';
+
+price.textContent=Number(p.price).toLocaleString()+' IQD';
+
+const description=document.createElement('p');
+
+description.className='description';
+
+description.textContent=p.description || '';
+
+const btn=document.createElement('button');
+
+btn.textContent='Add to Cart +';
+
+btn.onclick=()=>add(i);
+
+card.append(img,name,price);
+
+if(p.description){
+card.append(description);
+}
+
+card.append(btn);
+
+grid.append(card);
+
+}
+
+el('catalog').append(heading,grid);
+
+}
+
+el('status').textContent=products.length
+? ''
+: 'No products available';
+
+el('status').hidden=products.length>0;
+
+update();
+
+}catch(error){
+
+el('status').hidden=false;
+
+el('status').textContent='Cannot load products. Please refresh.';
+
+}
+
 }
 
 function add(i){
-  cart[i]++;
-  update();
+
+cart[i]++;
+
+update();
+
 }
 
 function remove(i){
-  cart[i]=Math.max(0,cart[i]-1);
-  update();
+
+cart[i]=Math.max(0,cart[i]-1);
+
+update();
+
 }
 
 function update(){
-  let total=0;
-  let count=0;
 
-  el('items').replaceChildren();
+let total=0;
 
-  products.forEach((p,i)=>{
-    if(cart[i]>0){
+let count=0;
 
-      total+=Number(p.price)*cart[i];
-      count+=cart[i];
+el('items').replaceChildren();
 
-      const item=document.createElement('div');
-      item.className='item';
+products.forEach((p,i)=>{
 
-      const name=document.createElement('b');
-      name.textContent=p.name;
+if(cart[i]>0){
 
-      const price=document.createElement('div');
-      price.textContent=(p.price*cart[i]).toLocaleString()+' IQD';
+total+=Number(p.price)*cart[i];
 
-      const minus=document.createElement('button');
-      minus.textContent='−';
-      minus.onclick=()=>remove(i);
+count+=cart[i];
 
-      const quantity=document.createElement('span');
-      quantity.textContent=cart[i];
+const item=document.createElement('div');
 
-      const plus=document.createElement('button');
-      plus.textContent='+';
-      plus.onclick=()=>add(i);
+item.className='item';
 
-      item.append(name,price,minus,quantity,plus);
-      el('items').append(item);
-    }
-  });
+const name=document.createElement('b');
 
-  if(count===0){
-    el('items').textContent='Your cart is empty';
-  }
+name.textContent=p.name;
 
-  el('total').textContent=total.toLocaleString();
-  el('count').textContent=count;
-  el('checkout').disabled=count===0;
+const price=document.createElement('div');
+
+price.textContent=(p.price*cart[i]).toLocaleString()+' IQD';
+
+const minus=document.createElement('button');
+
+minus.textContent='−';
+
+minus.onclick=()=>remove(i);
+
+const quantity=document.createElement('span');
+
+quantity.textContent=cart[i];
+
+const plus=document.createElement('button');
+
+plus.textContent='+';
+
+plus.onclick=()=>add(i);
+
+item.append(name,price,minus,quantity,plus);
+
+el('items').append(item);
+
+}
+
+});
+
+if(count===0){
+
+el('items').textContent='Your cart is empty';
+
+}
+
+el('total').textContent=total.toLocaleString();
+
+el('count').textContent=count;
+
+el('checkout').disabled=count===0;
+
 }
 
 function order(){
-  let message="Hello Nail Gallery!\nMy order:\n";
-  let total=0;
-  let count=0;
 
-  products.forEach((p,i)=>{
-    if(cart[i]>0){
-      message+=p.name+" x "+cart[i]+" = "+(p.price*cart[i])+" IQD\n";
-      total+=p.price*cart[i];
-      count+=cart[i];
-    }
-  });
+let message="Hello Nail Gallery!\nMy order:\n";
 
-  if(!count)return;
+let total=0;
 
-  message+="\nTotal: "+total+" IQD";
+let count=0;
 
-  window.location.href="https://wa.me/9647700432015?text="+encodeURIComponent(message);
+products.forEach((p,i)=>{
+
+if(cart[i]>0){
+
+message+=p.name+" x "+cart[i]+" = "+(p.price*cart[i])+" IQD\n";
+
+total+=p.price*cart[i];
+
+count+=cart[i];
+
+}
+
+});
+
+if(!count)return;
+
+message+="\nTotal: "+total+" IQD";
+
+window.location.href="https://wa.me/9647700432015?text="+encodeURIComponent(message);
+
 }
 
 update();
+
 loadProducts();
+
 </script>
+
 </body>
 </html>

@@ -7,8 +7,8 @@
 
 <style>
 *{box-sizing:border-box}
-
 html{scroll-behavior:smooth}
+[hidden]{display:none!important}
 
 body{
 margin:0;
@@ -20,7 +20,6 @@ color:#91405D;
 header{
 padding:25px 15px;
 text-align:center;
-background:white;
 }
 
 h1{
@@ -40,8 +39,7 @@ text-align:center;
 }
 
 .hero{
-background:
-linear-gradient(#0003,#0003),
+background:linear-gradient(#0003,#0003),
 url('https://nailgallerysuli.wordpress.com/wp-content/uploads/2026/11/img_2540.jpeg?w=1024')
 center/cover;
 aspect-ratio:4/5;
@@ -58,21 +56,53 @@ line-height:1.6;
 }
 
 .shop{
-display:inline-block;
 background:#B84C74;
 color:white;
 padding:20px 45px;
 border-radius:40px;
-text-decoration:none;
+font-family:Georgia,serif;
 font-size:25px;
 margin:35px 0;
+}
+
+#shopMenu{
+max-width:1000px;
+margin:auto;
+padding:0 15px;
+}
+
+.category{
+margin:18px 0;
+}
+
+.category summary{
+background:#FAEDF2;
+color:#91405D;
+padding:22px 15px;
+border-radius:12px;
+text-align:center;
+font-size:21px;
+cursor:pointer;
+list-style:none;
+}
+
+.category summary::-webkit-details-marker{
+display:none;
+}
+
+.category summary::before{
+content:"▸ ";
+}
+
+.category[open] summary::before{
+content:"▾ ";
 }
 
 .products{
 display:grid;
 grid-template-columns:repeat(2,minmax(0,1fr));
 gap:12px;
-padding:15px;
+padding:15px 0;
 }
 
 .product{
@@ -80,6 +110,7 @@ background:#FAEDF2;
 border-radius:15px;
 padding:12px;
 text-align:center;
+overflow-wrap:anywhere;
 }
 
 .product img{
@@ -96,6 +127,8 @@ font-weight:bold;
 color:#B84C74;
 }
 
+.description{font-size:13px}
+
 button{
 background:#B84C74;
 color:white;
@@ -106,8 +139,15 @@ cursor:pointer;
 font-size:15px;
 }
 
+button:disabled{
+opacity:.5;
+cursor:default;
+}
+
 .cart{
-margin:15px;
+max-width:950px;
+margin:25px auto;
+width:calc(100% - 30px);
 padding:18px;
 background:#FAEDF2;
 border-radius:15px;
@@ -129,43 +169,24 @@ width:100%;
 margin-top:15px;
 }
 
-button:disabled{
-opacity:.5;
-cursor:default;
-}
-
-#status{
-text-align:center;
-padding:20px;
-}
-
-.description{font-size:13px}
-
-#catalog{
-max-width:1000px;
-margin:auto;
-scroll-margin-top:30px;
-}
-
-.cart{
-max-width:950px;
-margin:25px auto;
-width:calc(100% - 30px);
-}
-
-footer{
-background:#FAEDF2;
-text-align:center;
-padding:35px 15px;
-margin-top:40px;
-}
-
 .cartlink{
 position:fixed;
 bottom:20px;
 right:15px;
 z-index:10;
 box-shadow:0 3px 15px #0002;
+}
+
+#status,.empty{
+text-align:center;
+padding:20px;
+}
+
+footer{
+background:#FAEDF2;
+text-align:center;
+padding:35px 15px 80px;
+margin-top:40px;
 }
 
 </style>
@@ -186,11 +207,16 @@ Luxury Nails, Timeless Beauty
 </h2>
 </div>
 
-<a href="#catalog" class="shop">
-Shop now
-</a>
+<button class="shop" id="shopButton"
+aria-expanded="false"
+aria-controls="shopMenu"
+onclick="toggleShop()">
+Shop now ▾
+</button>
 
 </section>
+
+<section id="shopMenu" hidden>
 
 <h2 style="color:#B84C74;font-size:32px">
 PRODUCTS
@@ -200,12 +226,14 @@ PRODUCTS
 
 <div id="catalog"></div>
 
-<button class="cartlink"
-onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">
+</section>
+
+<button class="cartlink" id="cartButton"
+onclick="showCart()" hidden>
 🛒 My Cart (<span id="count">0</span>)
 </button>
 
-<div class="cart" id="cart">
+<div class="cart" id="cart" hidden>
 
 <h2>🛒 My Cart</h2>
 
@@ -221,8 +249,11 @@ Order via WhatsApp
 </div>
 
 <footer>
+
 <h2>NAIL GALLERY</h2>
+
 <p>Luxury Nails &amp; Timeless Beauty</p>
+
 <p>Delivery all over Iraq</p>
 
 <a href="https://wa.me/9647700432015"
@@ -231,16 +262,63 @@ style="color:#91405D">
 </a>
 
 <p>© Nail Gallery</p>
+
 </footer>
 
 <script>
 
-let products=[];
-let cart=[];
-
 const el=id=>document.getElementById(id);
 
+let products=[];
+let cart=[];
+let loaded=false;
+let loading=false;
+
+const categories=[
+'Functional Gel',
+'Gel Polish Set',
+'Nail Extension Gel',
+'Raw Material KG',
+'Cat Eye Gel',
+'Nail Art Gel',
+'Nail Tips',
+'Nail Powder',
+'Nail Tools'
+];
+
+function toggleShop(){
+
+const opening=el('shopMenu').hidden;
+
+el('shopMenu').hidden=!opening;
+el('cartButton').hidden=!opening;
+
+el('shopButton').textContent=
+opening?'Shop now ▴':'Shop now ▾';
+
+el('shopButton').setAttribute(
+'aria-expanded',String(opening)
+);
+
+if(opening){
+
+if(!loaded&&!loading) loadProducts();
+
+el('shopMenu').scrollIntoView({
+behavior:'smooth'
+});
+
+}else{
+
+el('cart').hidden=true;
+
+}
+
+}
+
 async function loadProducts(){
+
+loading=true;
 
 try{
 
@@ -248,27 +326,39 @@ const res=await fetch('/api/products',{
 cache:'no-store'
 });
 
-if(!res.ok) throw new Error();
+if(!res.ok)throw new Error();
 
 products=await res.json();
 
-if(!Array.isArray(products)) throw new Error();
+if(!Array.isArray(products))throw new Error();
 
 cart=products.map(()=>0);
 
 const groups=new Map();
 
+categories.forEach(name=>{
+
+groups.set(name.toLowerCase(),{
+name:name,
+items:[]
+});
+
+});
+
 products.forEach((p,i)=>{
 
-const category=(p.category || 'Other').trim() || 'Other';
+const category=
+String(p.category||'Other').trim()||'Other';
 
 const key=category.toLowerCase();
 
 if(!groups.has(key)){
+
 groups.set(key,{
 name:category,
 items:[]
 });
+
 }
 
 groups.get(key).items.push({p,i});
@@ -279,9 +369,15 @@ el('catalog').replaceChildren();
 
 for(const group of groups.values()){
 
-const heading=document.createElement('h2');
+const section=document.createElement('details');
+
+section.className='category';
+
+const heading=document.createElement('summary');
 
 heading.textContent=group.name;
+
+section.append(heading);
 
 const grid=document.createElement('div');
 
@@ -295,10 +391,8 @@ card.className='product';
 
 const img=document.createElement('img');
 
-img.src=p.image || '';
-
+img.src=p.image||'';
 img.alt=p.name;
-
 img.loading='lazy';
 
 const name=document.createElement('h3');
@@ -309,13 +403,14 @@ const price=document.createElement('p');
 
 price.className='price';
 
-price.textContent=Number(p.price).toLocaleString()+' IQD';
+price.textContent=
+Number(p.price).toLocaleString()+' IQD';
 
 const description=document.createElement('p');
 
 description.className='description';
 
-description.textContent=p.description || '';
+description.textContent=p.description||'';
 
 const btn=document.createElement('button');
 
@@ -326,7 +421,9 @@ btn.onclick=()=>add(i);
 card.append(img,name,price);
 
 if(p.description){
+
 card.append(description);
+
 }
 
 card.append(btn);
@@ -335,15 +432,29 @@ grid.append(card);
 
 }
 
-el('catalog').append(heading,grid);
+if(group.items.length===0){
+
+const empty=document.createElement('p');
+
+empty.className='empty';
+
+empty.textContent='Coming soon';
+
+section.append(empty);
+
+}else{
+
+section.append(grid);
 
 }
 
-el('status').textContent=products.length
-? ''
-: 'No products available';
+el('catalog').append(section);
 
-el('status').hidden=products.length>0;
+}
+
+el('status').hidden=true;
+
+loaded=true;
 
 update();
 
@@ -351,7 +462,12 @@ update();
 
 el('status').hidden=false;
 
-el('status').textContent='Cannot load products. Please refresh.';
+el('status').textContent=
+'Cannot load products. Please refresh.';
+
+}finally{
+
+loading=false;
 
 }
 
@@ -373,10 +489,19 @@ update();
 
 }
 
+function showCart(){
+
+el('cart').hidden=false;
+
+el('cart').scrollIntoView({
+behavior:'smooth'
+});
+
+}
+
 function update(){
 
 let total=0;
-
 let count=0;
 
 el('items').replaceChildren();
@@ -399,7 +524,8 @@ name.textContent=p.name;
 
 const price=document.createElement('div');
 
-price.textContent=(p.price*cart[i]).toLocaleString()+' IQD';
+price.textContent=
+(p.price*cart[i]).toLocaleString()+' IQD';
 
 const minus=document.createElement('button');
 
@@ -444,14 +570,14 @@ function order(){
 let message="Hello Nail Gallery!\nMy order:\n";
 
 let total=0;
-
 let count=0;
 
 products.forEach((p,i)=>{
 
 if(cart[i]>0){
 
-message+=p.name+" x "+cart[i]+" = "+(p.price*cart[i])+" IQD\n";
+message+=p.name+" x "+cart[i]+" = "+
+(p.price*cart[i])+" IQD\n";
 
 total+=p.price*cart[i];
 
@@ -465,13 +591,13 @@ if(!count)return;
 
 message+="\nTotal: "+total+" IQD";
 
-window.location.href="https://wa.me/9647700432015?text="+encodeURIComponent(message);
+window.location.href=
+"https://wa.me/9647700432015?text="+
+encodeURIComponent(message);
 
 }
 
 update();
-
-loadProducts();
 
 </script>
 

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -21,6 +21,8 @@ button{background:#B84C74;color:white;border:0;border-radius:22px;padding:12px;c
 .item button{padding:7px 14px;margin:5px}
 .whatsapp{background:#25D366;width:100%;margin-top:15px}
 button:disabled{opacity:.5;cursor:default}
+#status{text-align:center;padding:20px}
+.description{font-size:13px}
 </style>
 </head>
 <body>
@@ -33,89 +35,194 @@ button:disabled{opacity:.5;cursor:default}
 </button>
 </header>
 
-<h2>Functional Gel</h2>
-<div class="products" id="products"></div>
+<div id="status">Loading products...</div>
+<div id="catalog"></div>
 
 <div class="cart" id="cart">
 <h2>🛒 My Cart</h2>
 <div id="items"></div>
 <h3>Total: <span id="total">0</span> IQD</h3>
-<button id="checkout" class="whatsapp" onclick="order()">Order via WhatsApp</button>
+<button id="checkout" class="whatsapp" onclick="order()" disabled>
+Order via WhatsApp
+</button>
 </div>
 
 <script>
-const base="https://nailgallerysuli.wordpress.com/wp-content/uploads/2026/12/";
+let products=[];
+let cart=[];
 
-const products=[
-{name:"Water Drop Top Gel",price:8000,img:"img_1901.png"},
-{name:"Super Strong Nail Glue",price:8000,img:"img_1491.jpeg"},
-{name:"Soft Gel Tip Adhesive",price:9000,img:"img_1413.webp"},
-{name:"Metallic Art Gel",price:9000,img:"img_1409.webp"}
-];
+const el=id=>document.getElementById(id);
 
-let cart=[0,0,0,0];
+async function loadProducts(){
+  try{
+    const res=await fetch('/api/products',{
+      cache:'no-store'
+    });
 
-document.getElementById("products").innerHTML=products.map((p,i)=>`
-<div class="product">
-<img src="${base+p.img}" alt="${p.name}">
-<h3>${p.name}</h3>
-<p class="price">${p.price.toLocaleString()} IQD</p>
-<button onclick="add(${i})">Add to Cart +</button>
-</div>
-`).join("");
+    if(!res.ok) throw new Error();
+
+    products=await res.json();
+
+    if(!Array.isArray(products)) throw new Error();
+
+    cart=products.map(()=>0);
+
+    const groups=new Map();
+
+    products.forEach((p,i)=>{
+      const category=(p.category || 'Other').trim() || 'Other';
+      const key=category.toLowerCase();
+
+      if(!groups.has(key)){
+        groups.set(key,{
+          name:category,
+          items:[]
+        });
+      }
+
+      groups.get(key).items.push({p,i});
+    });
+
+    el('catalog').replaceChildren();
+
+    for(const group of groups.values()){
+
+      const heading=document.createElement('h2');
+      heading.textContent=group.name;
+
+      const grid=document.createElement('div');
+      grid.className='products';
+
+      for(const {p,i} of group.items){
+
+        const card=document.createElement('div');
+        card.className='product';
+
+        const img=document.createElement('img');
+        img.src=p.image || '';
+        img.alt=p.name;
+        img.loading='lazy';
+
+        const name=document.createElement('h3');
+        name.textContent=p.name;
+
+        const price=document.createElement('p');
+        price.className='price';
+        price.textContent=Number(p.price).toLocaleString()+' IQD';
+
+        const description=document.createElement('p');
+        description.className='description';
+        description.textContent=p.description || '';
+
+        const btn=document.createElement('button');
+        btn.textContent='Add to Cart +';
+        btn.onclick=()=>add(i);
+
+        card.append(img,name,price);
+
+        if(p.description){
+          card.append(description);
+        }
+
+        card.append(btn);
+        grid.append(card);
+      }
+
+      el('catalog').append(heading,grid);
+    }
+
+    el('status').textContent=products.length
+      ? ''
+      : 'No products available';
+
+    el('status').hidden=products.length>0;
+
+    update();
+
+  }catch(error){
+    el('status').hidden=false;
+    el('status').textContent='Cannot load products. Please refresh.';
+  }
+}
 
 function add(i){
-cart[i]++;
-update();
+  cart[i]++;
+  update();
 }
 
 function remove(i){
-cart[i]=Math.max(0,cart[i]-1);
-update();
+  cart[i]=Math.max(0,cart[i]-1);
+  update();
 }
 
 function update(){
-let total=0;
-let count=0;
-let html="";
+  let total=0;
+  let count=0;
 
-products.forEach((p,i)=>{
-if(cart[i]>0){
-total+=p.price*cart[i];
-count+=cart[i];
-html+=`<div class="item">
-<b>${p.name}</b><br>
-${(p.price*cart[i]).toLocaleString()} IQD<br>
-<button onclick="remove(${i})">−</button>
-${cart[i]}
-<button onclick="add(${i})">+</button>
-</div>`;
-}
-});
+  el('items').replaceChildren();
 
-document.getElementById("items").innerHTML=html||"Your cart is empty";
-document.getElementById("total").textContent=total.toLocaleString();
-document.getElementById("count").textContent=count;
-document.getElementById("checkout").disabled=count===0;
+  products.forEach((p,i)=>{
+    if(cart[i]>0){
+
+      total+=Number(p.price)*cart[i];
+      count+=cart[i];
+
+      const item=document.createElement('div');
+      item.className='item';
+
+      const name=document.createElement('b');
+      name.textContent=p.name;
+
+      const price=document.createElement('div');
+      price.textContent=(p.price*cart[i]).toLocaleString()+' IQD';
+
+      const minus=document.createElement('button');
+      minus.textContent='−';
+      minus.onclick=()=>remove(i);
+
+      const quantity=document.createElement('span');
+      quantity.textContent=cart[i];
+
+      const plus=document.createElement('button');
+      plus.textContent='+';
+      plus.onclick=()=>add(i);
+
+      item.append(name,price,minus,quantity,plus);
+      el('items').append(item);
+    }
+  });
+
+  if(count===0){
+    el('items').textContent='Your cart is empty';
+  }
+
+  el('total').textContent=total.toLocaleString();
+  el('count').textContent=count;
+  el('checkout').disabled=count===0;
 }
 
 function order(){
-let message="Hello Nail Gallery!\nMy order:\n";
-let total=0;
+  let message="Hello Nail Gallery!\nMy order:\n";
+  let total=0;
+  let count=0;
 
-products.forEach((p,i)=>{
-if(cart[i]>0){
-message+=p.name+" x "+cart[i]+" = "+(p.price*cart[i])+" IQD\n";
-total+=p.price*cart[i];
-}
-});
+  products.forEach((p,i)=>{
+    if(cart[i]>0){
+      message+=p.name+" x "+cart[i]+" = "+(p.price*cart[i])+" IQD\n";
+      total+=p.price*cart[i];
+      count+=cart[i];
+    }
+  });
 
-if(!total)return;
-message+="\nTotal: "+total+" IQD";
-window.location.href="https://wa.me/9647700432015?text="+encodeURIComponent(message);
+  if(!count)return;
+
+  message+="\nTotal: "+total+" IQD";
+
+  window.location.href="https://wa.me/9647700432015?text="+encodeURIComponent(message);
 }
 
 update();
+loadProducts();
 </script>
 </body>
 </html>

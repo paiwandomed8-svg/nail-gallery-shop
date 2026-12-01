@@ -257,7 +257,7 @@ load();
            p.price < 0 ||
            typeof p.image !== "string" ||
            p.image.length > 500000 ||
-           !/^data:image\\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.image)){
+           !/^data:image[/]jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.image)){
           return Response.json(
             {error:"Invalid product"},
             {status:400}

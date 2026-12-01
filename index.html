@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nail Gallery Shop</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;font-family:Georgia,serif;color:#91405D}
+header{background:#B84C74;color:white;padding:22px;text-align:center}
+h1{margin:0;font-size:28px}
+h2{text-align:center}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:15px}
+.product{background:#FAEDF2;border-radius:15px;padding:12px;text-align:center}
+.product img{width:100%;aspect-ratio:1/1;object-fit:contain;border-radius:10px}
+.product h3{font-size:17px}
+.price{font-weight:bold;color:#B84C74}
+button{background:#B84C74;color:white;border:0;border-radius:22px;padding:12px;cursor:pointer;font-size:15px}
+.cart{margin:15px;padding:18px;background:#FAEDF2;border-radius:15px}
+.item{border-bottom:1px solid #dfc4ce;padding:12px 0}
+.item button{padding:7px 14px;margin:5px}
+.whatsapp{background:#25D366;width:100%;margin-top:15px}
+button:disabled{opacity:.5;cursor:default}
+</style>
+</head>
+<body>
+
+<header>
+<h1>NAIL GALLERY</h1>
+<p>Luxury Nails &amp; Timeless Beauty</p>
+<button onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">
+🛒 My Cart (<span id="count">0</span>)
+</button>
+</header>
+
+<h2>Functional Gel</h2>
+<div class="products" id="products"></div>
+
+<div class="cart" id="cart">
+<h2>🛒 My Cart</h2>
+<div id="items"></div>
+<h3>Total: <span id="total">0</span> IQD</h3>
+<button id="checkout" class="whatsapp" onclick="order()">Order via WhatsApp</button>
+</div>
+
+<script>
+const base="https://nailgallerysuli.wordpress.com/wp-content/uploads/2026/12/";
+
+const products=[
+{name:"Water Drop Top Gel",price:8000,img:"img_1901.png"},
+{name:"Super Strong Nail Glue",price:8000,img:"img_1491.jpeg"},
+{name:"Soft Gel Tip Adhesive",price:9000,img:"img_1413.webp"},
+{name:"Metallic Art Gel",price:9000,img:"img_1409.webp"}
+];
+
+let cart=[0,0,0,0];
+
+document.getElementById("products").innerHTML=products.map((p,i)=>`
+<div class="product">
+<img src="${base+p.img}" alt="${p.name}">
+<h3>${p.name}</h3>
+<p class="price">${p.price.toLocaleString()} IQD</p>
+<button onclick="add(${i})">Add to Cart +</button>
+</div>
+`).join("");
+
+function add(i){
+cart[i]++;
+update();
+}
+
+function remove(i){
+cart[i]=Math.max(0,cart[i]-1);
+update();
+}
+
+function update(){
+let total=0;
+let count=0;
+let html="";
+
+products.forEach((p,i)=>{
+if(cart[i]>0){
+total+=p.price*cart[i];
+count+=cart[i];
+html+=`<div class="item">
+<b>${p.name}</b><br>
+${(p.price*cart[i]).toLocaleString()} IQD<br>
+<button onclick="remove(${i})">−</button>
+${cart[i]}
+<button onclick="add(${i})">+</button>
+</div>`;
+}
+});
+
+document.getElementById("items").innerHTML=html||"Your cart is empty";
+document.getElementById("total").textContent=total.toLocaleString();
+document.getElementById("count").textContent=count;
+document.getElementById("checkout").disabled=count===0;
+}
+
+function order(){
+let message="Hello Nail Gallery!\nMy order:\n";
+let total=0;
+
+products.forEach((p,i)=>{
+if(cart[i]>0){
+message+=p.name+" x "+cart[i]+" = "+(p.price*cart[i])+" IQD\n";
+total+=p.price*cart[i];
+}
+});
+
+if(!total)return;
+message+="\nTotal: "+total+" IQD";
+window.location.href="https://wa.me/9647700432015?text="+encodeURIComponent(message);
+}
+
+update();
+</script>
+</body>
+</html>
